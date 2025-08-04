@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<scraper framework="1.1" date="2012-03-12">
+<scraper framework="1.1" date="2024-01-01">
     <!-- version 2.3 -->
 
 	<!-- input : $$1=nfo file -->
 	<!-- output: <url>*</url> -->
     <NfoUrl dest="8">
-        <RegExp input="$$1" output="&lt;url cache=&quot;SZ.detail-\1.xml&quot;&gt;http://api.serialzone.cz/xbmc/serial/\1/&lt;/url&gt;" dest="8">
+        <RegExp input="$$1" output="&lt;url cache=&quot;SZ.detail-\1.xml&quot;&gt;https://api.serialzone.cz/xbmc/serial/\1/&lt;/url&gt;" dest="8">
             <expression>(?:https?://)(?:www\.)?serialzone.cz/serial/([^/]+)</expression>
         </RegExp>
     </NfoUrl>
@@ -13,7 +13,7 @@
 	<!-- input : $$1=query string -->
 	<!-- output: <url>*</url> -->
     <CreateSearchUrl dest="8">
-        <RegExp input="$$1" output="&lt;url cache=&quot;SZ.hledani-\1.xml&quot;&gt;http://api.serialzone.cz/xbmc/?co=\1&lt;/url&gt;" dest="8">
+        <RegExp input="$$1" output="&lt;url cache=&quot;SZ.hledani-\1.xml&quot;&gt;https://api.serialzone.cz/xbmc/?co=\1&lt;/url&gt;" dest="8">
             <expression/>
         </RegExp>
     </CreateSearchUrl>
@@ -35,7 +35,7 @@
                     <xsl:variable name="id" select="substring-before(substring-after(url, '/xbmc/serial/'), '/')"/>
                     <entity>
                         <title><xsl:value-of select="cz"/><xsl:if test="not(en=cz)"> (<xsl:value-of select="en"/>)</xsl:if></title>
-                        <url><xsl:attribute name="cache">SZ.detail-<xsl:value-of select="$id"/>.xml</xsl:attribute>http://api.serialzone.cz/xbmc/serial/<xsl:value-of select="$id"/>/</url>
+                        <url><xsl:attribute name="cache">SZ.detail-<xsl:value-of select="$id"/>.xml</xsl:attribute>https://api.serialzone.cz/xbmc/serial/<xsl:value-of select="$id"/>/</url>
                         <year><xsl:choose><xsl:when test="contains(years, '-')"><xsl:value-of select="substring-before(years, '-')"/></xsl:when><xsl:otherwise><xsl:value-of select="years"/></xsl:otherwise></xsl:choose></year>
                     </entity>
                 </xsl:template>                
@@ -205,7 +205,7 @@
 	<!-- output: <details><url>...</url></detials> -->
     <GetTVDBArt dest="3" clearbuffers="no">
         <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
-            <RegExp input="$$1" output="&lt;url function=&quot;GetTVDBArtAuth&quot; post=&quot;yes&quot; cache=&quot;auth.json&quot;&gt;https://api.thetvdb.com/login?{&quot;apikey&quot;:&quot;92B392A21386A7AB&quot;}|Content-Type=application/json" dest="4">
+            <RegExp input="$$1" output="&lt;url function=&quot;GetTVDBArtAuth&quot; post=&quot;{&amp;quot;apikey&amp;quot;:&amp;quot;TOKEN&amp;quot;}&quot; cache=&quot;auth.json&quot;&gt;https://api4.thetvdb.com/v4/login&lt;/url&gt;" dest="4">
                 <expression/>
             </RegExp>
             <RegExp input="" output="$$1" dest="17">
@@ -233,10 +233,10 @@
 	<!-- output: <details><url>...</url></detials> -->
     <GetTVDBArtAuth dest="3" clearbuffers="no">
         <RegExp input="$$1" output="Bearer \1" dest="19">
-            <expression>"token":\s*?"(.*)"</expression>
+            <expression>"token":\s*?"([^"]*)"</expression>
         </RegExp>
         <RegExp input="$$4" output="&lt;details&gt;\1&lt;/details&gt;" dest="3">
-            <RegExp input="" output="&lt;url function=&quot;GetTVDBId&quot; cache=&quot;$$17-search-id.json&quot;&gt;https://api.thetvdb.com/search/series?imdbId=$$17|Authorization=$$19&lt;/url&gt;" dest="4">
+            <RegExp input="" output="&lt;url function=&quot;GetTVDBId&quot; cache=&quot;$$17-search-id.json&quot;&gt;https://api4.thetvdb.com/v4/search?type=series&amp;query=$$17|Authorization=$$19&lt;/url&gt;" dest="4">
                 <expression/>
             </RegExp>
             <expression noclean="1"/>
@@ -251,7 +251,7 @@
 	<!-- output: <details><url>...</url><chain>...</chain></detials> -->
     <GetTVDBId dest="3" clearbuffers="no">
         <RegExp input="$$1" output="\1" dest="18">
-            <expression clear="yes">"id":\s*?(\d+),</expression>
+            <expression clear="yes">"tvdb_id":\s*?(\d+)|"id":\s*?(\d+)</expression>
         </RegExp>
         <RegExp input="" output="" dest="10">
             <expression/>
@@ -265,7 +265,7 @@
                 <RegExp input="" output="&lt;id&gt;$$18&lt;/id&gt;&lt;uniqueid type=&quot;tvdb&quot; default=&quot;true&quot;&gt;$$18&lt;/uniqueid&gt;" dest="5+">
                     <expression/>
                 </RegExp>
-                <RegExp input="" output="&lt;url function=&quot;GetTVDBArtParams&quot; cache=&quot;$$18-art-params.json&quot;&gt;https://api.thetvdb.com/series/$$18/images/query/params|Authorization=$$19&lt;/url&gt;" dest="5+">
+                <RegExp input="" output="&lt;url function=&quot;GetTVDBArtParams&quot; cache=&quot;$$18-art-params.json&quot;&gt;https://api4.thetvdb.com/v4/series/$$18/artworks|Authorization=$$19&lt;/url&gt;" dest="5+">
                     <expression/>
                 </RegExp>
                 <RegExp input="" output="&lt;chain function=&quot;ParseTVDBArt&quot;&gt;&lt;/chain&gt;" dest="5+">
@@ -288,14 +288,14 @@
             <RegExp conditional="szregional" input="" output="$INFO[szregionallang]" dest="16">
                 <expression/>
             </RegExp>
-            <RegExp conditional="szregional" input="$$1" output="&lt;url function=&quot;LoadTVDBArt&quot; cache=&quot;$$18-art-\1-$$16.json&quot;&gt;https://api.thetvdb.com/series/$$18/images/query?keyType=\1|Authorization=$$19&amp;accept-language=$$16&lt;/url&gt;" dest="4">
-                <expression clear="yes" repeat="yes">"keyType":\s*?"([^"]+)"</expression>
+            <RegExp conditional="szregional" input="$$1" output="&lt;url function=&quot;LoadTVDBArt&quot; cache=&quot;$$18-art-\1-$$16.json&quot;&gt;https://api4.thetvdb.com/v4/series/$$18/artworks?type=\1|Authorization=$$19&amp;accept-language=$$16&lt;/url&gt;" dest="4">
+                <expression clear="yes" repeat="yes">"type":\s*?"([^"]+)"|"keyType":\s*?"([^"]+)"</expression>
             </RegExp>
             <RegExp input="" output="&lt;chain function=&quot;SwitchLanguage&quot;&gt;en&lt;/chain&gt;" dest="4+">
                 <expression noclean="1"/>
             </RegExp>
-            <RegExp input="$$1" output="&lt;url function=&quot;LoadTVDBArt&quot; cache=&quot;$$18-art-\1-en.json&quot;&gt;https://api.thetvdb.com/series/$$18/images/query?keyType=\1|Authorization=$$19&amp;accept-language=en&lt;/url&gt;" dest="4+">
-                <expression repeat="yes">"keyType":\s*?"([^"]+)"</expression>
+            <RegExp input="$$1" output="&lt;url function=&quot;LoadTVDBArt&quot; cache=&quot;$$18-art-\1-en.json&quot;&gt;https://api4.thetvdb.com/v4/series/$$18/artworks?type=\1|Authorization=$$19&amp;accept-language=en&lt;/url&gt;" dest="4+">
+                <expression repeat="yes">"type":\s*?"([^"]+)"|"keyType":\s*?"([^"]+)"</expression>
             </RegExp>
             <expression noclean="1"/>
         </RegExp>
@@ -311,9 +311,9 @@
     <LoadTVDBArt dest="3" clearbuffers="no">		
         <RegExp input="$$1" output="&lt;details&gt;&lt;!-- $$16 \1 loaded --&gt;&lt;/details&gt;" dest="3">
             <RegExp input="$$1" output="&lt;Banner&gt;&lt;id&gt;\1&lt;/id&gt;&lt;keyType&gt;\2&lt;/keyType&gt;&lt;subKey&gt;\3&lt;/subKey&gt;&lt;fileName&gt;\4&lt;/fileName&gt;&lt;language&gt;\5&lt;/language&gt;&lt;resolution&gt;\6&lt;/resolution&gt;&lt;average&gt;\7&lt;/average&gt;&lt;thumbnail&gt;\8&lt;/thumbnail&gt;&lt;/Banner&gt;" dest="10+">
-                <expression repeat="yes">"id":\s*?(\d+),\s*?"keyType":\s*?"([^"]+)",\s*?"subKey":\s*?"([^"]*)",\s*?"fileName":\s*?"([^"]+)","languageId":\s*?\d+,\s*?"language":\s*?"([^"]*)",\s*?"resolution":\s*?"([^"]*)",\s*?"ratingsInfo":\s*?{\s*?"average":\s*?(?:([\d\.]+)|null),\s*?"count":\s*?\d+\s*?},\s*?"thumbnail":\s*?"([^"]*?)"</expression>
+                <expression repeat="yes">"id":\s*?(\d+).*?"type":\s*?"([^"]+)".*?"subKey":\s*?"([^"]*)".*?"image":\s*?"([^"]+)".*?"language":\s*?"([^"]*)".*?"resolution":\s*?"([^"]*)".*?"score":\s*?(?:([\d\.]+)|null).*?"thumbnail":\s*?"([^"]*?)"|"id":\s*?(\d+),\s*?"keyType":\s*?"([^"]+)",\s*?"subKey":\s*?"([^"]*)",\s*?"fileName":\s*?"([^"]+)","languageId":\s*?\d+,\s*?"language":\s*?"([^"]*)",\s*?"resolution":\s*?"([^"]*)",\s*?"ratingsInfo":\s*?{\s*?"average":\s*?(?:([\d\.]+)|null),\s*?"count":\s*?\d+\s*?},\s*?"thumbnail":\s*?"([^"]*?)"</expression>
             </RegExp>
-            <expression noclean="1">"keyType":\s*?"([^"]+)",</expression>
+            <expression noclean="1">"type":\s*?"([^"]+)"|"keyType":\s*?"([^"]+)"</expression>
         </RegExp>
     </LoadTVDBArt>
 
@@ -337,7 +337,7 @@
 
                 <xsl:template match="Banners">
                     <details>
-                        <fanart url="http://www.thetvdb.com/banners/">
+                        <fanart url="https://artworks.thetvdb.com/">
                             <xsl:apply-templates select="Banner[(keyType='fanart') and (generate-id()=generate-id(key('BannersById', id)[1]))]">
                                 <xsl:sort data-type="number" order="descending" select="average"/>
                             </xsl:apply-templates>
@@ -379,7 +379,7 @@
                             <xsl:attribute name="type">season</xsl:attribute>
                             <xsl:attribute name="season"><xsl:value-of select="subKey"/></xsl:attribute>
                         </xsl:if>
-                        <xsl:attribute name="language"><xsl:value-of select="language"/></xsl:attribute>http://www.thetvdb.com/banners/<xsl:value-of select="fileName"/>
+                        <xsl:attribute name="language"><xsl:value-of select="language"/></xsl:attribute>https://artworks.thetvdb.com/<xsl:value-of select="fileName"/>
                     </thumb>
                 </xsl:template>
 
@@ -393,7 +393,7 @@
                         </xsl:attribute>
                         <xsl:attribute name="type">season</xsl:attribute>
                         <xsl:attribute name="season">-1</xsl:attribute>
-                        <xsl:attribute name="language"><xsl:value-of select="language"/></xsl:attribute>http://www.thetvdb.com/banners/<xsl:value-of select="fileName"/></thumb>
+                        <xsl:attribute name="language"><xsl:value-of select="language"/></xsl:attribute>https://artworks.thetvdb.com/<xsl:value-of select="fileName"/></thumb>
                 </xsl:template>
 
             </xsl:stylesheet>
